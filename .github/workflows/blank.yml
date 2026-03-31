@@ -1,0 +1,136 @@
+# This is a basic workflow to help you get started with Actions
+--// SERVICES
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+--// REMOTES
+local RemoteFolder = Instance.new("Folder", ReplicatedStorage)
+RemoteFolder.Name = "Remotes"
+
+local PunchEvent = Instance.new("RemoteEvent", RemoteFolder)
+PunchEvent.Name = "PunchEvent"
+
+local BrainrotEvent = Instance.new("RemoteEvent", RemoteFolder)
+BrainrotEvent.Name = "BrainrotEvent"
+
+--// STATS RP
+Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder", player)
+    leaderstats.Name = "leaderstats"
+
+    local Money = Instance.new("IntValue", leaderstats)
+    Money.Name = "Money"
+    Money.Value = 100
+
+    local Reputation = Instance.new("IntValue", leaderstats)
+    Reputation.Name = "Reputation"
+    Reputation.Value = 0
+end)
+
+--// COMBAT SYSTEM
+PunchEvent.OnServerEvent:Connect(function(player)
+    local char = player.Character
+    if not char then return end
+
+    local humanoid = char:FindFirstChild("Humanoid")
+    if not humanoid then return end
+
+    for _, target in pairs(workspace:GetChildren()) do
+        if target:FindFirstChild("Humanoid") and target ~= char then
+            local dist = (target.HumanoidRootPart.Position - char.HumanoidRootPart.Position).Magnitude
+            
+            if dist < 6 then
+                target.Humanoid:TakeDamage(10)
+
+                -- effet brainrot 💀
+                if math.random(1,5) == 1 then
+                    target.Humanoid.WalkSpeed = 50
+                    wait(2)
+                    target.Humanoid.WalkSpeed = 16
+                end
+            end
+        end
+    end
+end)
+
+--// BRAINROT RANDOM EVENTS
+function randomBrainrot(player)
+    local char = player.Character
+    if not char then return end
+
+    local humanoid = char:FindFirstChild("Humanoid")
+
+    local events = {
+        function()
+            humanoid.JumpPower = 100
+            wait(5)
+            humanoid.JumpPower = 50
+        end,
+
+        function()
+            char.Head.BrickColor = BrickColor.Random()
+        end,
+
+        function()
+            humanoid.WalkSpeed = 5
+            wait(3)
+            humanoid.WalkSpeed = 16
+        end,
+
+        function()
+            -- explosion troll
+            local explosion = Instance.new("Explosion", workspace)
+            explosion.Position = char.HumanoidRootPart.Position
+            explosion.BlastPressure = 0
+        end
+    }
+
+    local randomEvent = events[math.random(1, #events)]
+    randomEvent()
+end
+
+BrainrotEvent.OnServerEvent:Connect(function(player)
+    randomBrainrot(player)
+end)
+
+--// GIVE MONEY OVER TIME (RP)
+while true do
+    wait(10)
+    for _, player in pairs(Players:GetPlayers()) do
+        if player:FindFirstChild("leaderstats") then
+            player.leaderstats.Money.Value += 5
+        end
+    end
+end
+# Controls when the workflow will run
+on:
+  # Triggers the workflow on push or pull request events but only for the "main" branch
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+jobs:
+  # This workflow contains a single job called "build"
+  build:
+    # The type of runner that the job will run on
+    runs-on: ubuntu-latest
+
+    # Steps represent a sequence of tasks that will be executed as part of the job
+    steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - uses: actions/checkout@v4
+
+      # Runs a single command using the runners shell
+      - name: Run a one-line script
+        run: echo Hello, world!
+
+      # Runs a set of commands using the runners shell
+      - name: Run a multi-line script
+        run: |
+          echo Add other actions to build,
+          echo test, and deploy your project.
